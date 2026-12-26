@@ -1,64 +1,105 @@
-# Weather Station Fault Detection
+# 🌦️ Weather Station Fault Detection
 
-Detecting faulty readings from Automatic Weather Stations (AWS) using machine learning.
+### Machine Learning-Based Fault Detection for Automatic Weather Stations
 
-**Status:** Baseline XGBoost model trained and evaluated on the 2025 holdout.
+An end-to-end machine learning project designed to identify potentially faulty sensor readings from Automatic Weather Stations (AWS).
 
-## Problem
+The project explores how machine learning can help detect abnormal weather observations, including sudden spikes, stuck sensor values, and gradual sensor drift.
 
-Weather stations run unattended. A sensor can get stuck, drift or send wrong values, and bad data can affect forecasts and warnings. Simple range checks can miss subtle faults.
+**Project Status:** Baseline XGBoost model trained and evaluated on the 2025 holdout dataset.
 
-This project is based on the Smart India Hackathon 2026 problem statement SIH26073. It is an independent learning project, not a hackathon submission.
+---
 
-## Goal
+## 📌 Overview
 
-Using these three readings:
+Automatic Weather Stations continuously collect environmental measurements such as temperature, atmospheric pressure, and relative humidity.
 
-- Temperature (°C)
-- Altimeter setting (hPa)
-- Relative humidity (%)
+However, sensors operating in unattended environments can develop faults that compromise data quality.
 
-the model should flag faulty readings and distinguish sensor problems from real weather events.
+Traditional threshold-based validation may detect extreme readings but can struggle with more subtle sensor abnormalities.
 
-## Data
+This project investigates a machine learning approach to detecting potentially faulty observations.
 
-The station data source is NOAA Global Historical Climatology Network hourly (GHCNh), station INU042809. The unchanged yearly source files belong in `data/raw/`. The cleaned hourly data is in `data/processed/`.
+### Project Objectives
 
-Fault labels are synthetic because the source observations do not label sensor faults. The prepared splits contain injected spikes, stuck values and drift:
+- Identify abnormal sensor readings.
+- Detect simulated spikes, stuck values, and sensor drift.
+- Evaluate the effectiveness of XGBoost for fault detection.
+- Investigate the limitations of machine learning-based sensor validation.
+- Explore methods for distinguishing sensor faults from genuine weather variations.
 
-| Split | Year | Rows | Use |
-| --- | ---: | ---: | --- |
-| `train.csv` | 2023 | 8,760 | Training |
-| `val.csv` | 2024 | 8,784 | Included in final training set |
-| `test.csv` | 2025 | 8,760 | Final holdout, evaluated once |
+> **Note:** This independent learning project is inspired by Smart India Hackathon 2026 problem statement SIH26073. It is not an official hackathon submission.
 
-## Method
+---
 
-The XGBoost classifier uses temperature, humidity and pressure readings as features. It was fitted on the combined 2023 and 2024 splits. The 2025 split was held out for final evaluation.
+## 🎯 Problem Statement
 
-To reproduce the run from the project root:
+Weather monitoring systems depend on reliable observations.
 
-```powershell
-python src/train.py data/processed/train.csv data/processed/val.csv
-python src/evaluate.py data/processed/test.csv
-```
+Faulty readings can negatively affect:
 
-The saved model bundle is `models/xgboost_fault_classifier.joblib`; the final metric table is `results/xgboost_2025_scores.csv`.
+- Weather forecasting
+- Environmental monitoring
+- Early warning systems
+- Climate data analysis
+- Automated decision-making systems
 
-## Final 2025 results
+The challenge is to identify suspicious observations while minimizing false alarms caused by legitimate weather changes.
 
-| Metric | Score |
-| --- | ---: |
-| Accuracy | 0.8632 |
-| Precision | 0.1381 |
-| Recall | 0.4457 |
-| F1 | 0.2108 |
-| ROC AUC | 0.6717 |
+---
 
-The low precision means many flagged readings are false alarms. These scores measure detection of the injected fault patterns in this one station and year; they do not establish performance on real, independently labeled sensor faults.
+## 🧠 Machine Learning Approach
 
-## Limitations
+The project implements an XGBoost classifier for detecting potentially faulty weather observations.
 
-- Faults are simulated, so real-world performance may differ.
-- Evaluation covers one station and a single held-out year.
-- The model does not yet provide explanations for individual flags.
+### Input Features
+
+| Feature | Unit | Description |
+|---------|------|-------------|
+| Temperature | °C | Atmospheric temperature |
+| Altimeter Setting | hPa | Atmospheric pressure measurement |
+| Relative Humidity | % | Atmospheric moisture level |
+
+### Fault Types
+
+The dataset contains synthetically injected examples of three sensor fault patterns.
+
+**1. Spike Faults**
+
+Sudden abnormal changes in sensor measurements.
+
+**2. Stuck Sensor Faults**
+
+Sensor readings that remain unchanged when variation would normally be expected.
+
+**3. Drift Faults**
+
+Gradual deviations in sensor measurements over time.
+
+---
+
+## 📊 Dataset
+
+### Data Source
+
+**NOAA Global Historical Climatology Network Hourly (GHCNh)**
+
+- Station ID: `INU042809`
+- Training period: 2023–2024
+- Evaluation period: 2025
+
+The original station observations do not contain independently verified sensor fault labels.
+
+Therefore, synthetic faults were injected into the prepared dataset to support supervised learning.
+
+### Dataset Distribution
+
+| Dataset | Year | Records | Purpose |
+|---------|------|---------|---------|
+| Training | 2023 | 8,760 | Model training |
+| Validation | 2024 | 8,784 | Included in final model fitting |
+| Testing | 2025 | 8,760 | Final holdout evaluation |
+
+**Total observations: 26,304**
+
+The 
