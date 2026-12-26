@@ -102,4 +102,206 @@ Therefore, synthetic faults were injected into the prepared dataset to support s
 
 **Total observations: 26,304**
 
-The 
+The 2025 dataset was kept separate from the final training data.
+
+---
+
+## ⚙️ Technology Stack
+
+### Programming Language
+- Python
+
+### Machine Learning
+- XGBoost
+- Scikit-learn
+
+### Data Processing
+- Pandas
+- NumPy
+
+### Development Tools
+- Visual Studio Code
+- Jupyter Notebook
+- Git and GitHub
+
+---
+
+## 🔄 Project Workflow
+
+The project follows these stages:
+
+1. **Data Collection**
+   - Obtain historical hourly weather observations.
+
+2. **Data Preprocessing**
+   - Prepare and clean weather measurements.
+
+3. **Synthetic Fault Injection**
+   - Introduce simulated spike, stuck, and drift faults.
+
+4. **Feature Preparation**
+   - Prepare temperature, pressure, and humidity inputs.
+
+5. **Model Training**
+   - Train the XGBoost classifier using 2023 and 2024 data.
+
+6. **Model Evaluation**
+   - Evaluate predictions against the 2025 holdout dataset.
+
+7. **Performance Analysis**
+   - Examine classification metrics and model limitations.
+
+---
+
+## 📈 Model Performance
+
+### Final Evaluation: 2025 Holdout Dataset
+
+| Evaluation Metric | Score |
+|-------------------|-------|
+| Accuracy | 86.32% |
+| Precision | 13.81% |
+| Recall | 44.57% |
+| F1 Score | 0.2108 |
+| ROC AUC | 0.6717 |
+
+### Results Interpretation
+
+The baseline classifier achieves an accuracy of approximately 86.32%.
+
+However, accuracy alone does not adequately describe fault detection performance.
+
+The model's relatively low precision indicates that many flagged observations are false alarms.
+
+Its recall indicates that the classifier identifies approximately 44.57% of the synthetically labeled faulty observations.
+
+These results demonstrate the limitations of the current baseline and highlight opportunities for further improvement.
+
+**Important:** These metrics represent performance on injected fault patterns from one weather station. They should not be interpreted as validated real-world sensor fault detection performance.
+
+---
+
+## 🚀 Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Anant-083/weather-station-fault-detection.git
+```
+
+### 2. Navigate to the Project Directory
+
+```bash
+cd weather-station-fault-detection
+```
+
+### 3. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+### 4. Activate the Environment
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux/macOS**
+
+```bash
+source .venv/bin/activate
+```
+
+### 5. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 🧪 Training and Evaluation
+
+The prepared datasets are expected in:
+
+```text
+data/processed/
+```
+
+### Train the Model
+
+```bash
+python src/train.py data/processed/train.csv data/processed/val.csv
+```
+
+### Evaluate the Model
+
+```bash
+python src/evaluate.py data/processed/test.csv
+```
+
+### Generated Artifacts
+
+**Trained Model**
+
+```text
+models/xgboost_fault_classifier.joblib
+```
+
+**Evaluation Results**
+
+```text
+results/xgboost_2025_scores.csv
+```
+
+**Note:** Raw and processed datasets are excluded from version control. Reproducing the experiment requires preparing the corresponding datasets locally.
+
+---
+
+## ⚠️ Current Limitations
+
+The current implementation has several important limitations:
+
+- Sensor faults are synthetically generated.
+- Evaluation is limited to one weather station.
+- Generalization across geographical regions has not been established.
+- The classifier has relatively low precision and recall.
+- Individual predictions do not currently include explanations.
+- Performance on independently verified real-world sensor faults remains unknown.
+
+---
+
+## 🔮 Future Improvements
+
+Potential directions for further development include:
+
+- [ ] Improve precision and recall.
+- [ ] Experiment with additional machine learning algorithms.
+- [ ] Explore temporal features for detecting gradual sensor drift.
+- [ ] Evaluate performance across multiple weather stations.
+- [ ] Investigate explainable AI techniques.
+- [ ] Develop visualization tools for fault monitoring.
+- [ ] Explore real-time fault detection.
+
+---
+
+## 📚 References
+
+- NOAA Global Historical Climatology Network Hourly (GHCNh)
+- XGBoost Machine Learning Framework
+- Smart India Hackathon 2026, Problem Statement SIH26073
+
+---
+
+## 👨‍💻 Author
+
+**Anant Paul**
+
+GitHub: [@Anant-083](https://github.com/Anant-083)
+
+---
+
+⭐ If you find this project interesting, consider starring the repository.
