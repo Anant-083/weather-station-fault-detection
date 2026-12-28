@@ -16,7 +16,8 @@ Weather stations run unattended. A sensor can spike, get stuck or slowly drift, 
 - **Faults:** spikes, stuck values and drift are injected, because the source data has no fault labels.
 - **Features:** built from current and past readings, such as change, repeat length and gap from recent days.
 - **Models:** one XGBoost model for spikes and one for stuck values and drift (scores averaged over 3 hours).
-- **Training:** faulty copies of 2023 and 2024. The setup and thresholds were chosen on five faulty copies of 2024.
+- **Training:** the setup and thresholds were chosen on five faulty copies of 2024, using models trained on faulty copies of 2023. The final models were then retrained on 2023 and 2024.
+- **Saved model:** `models/strongest.joblib`.
 
 ## 📊 Results on 2025 (average of five faulty copies)
 
@@ -51,7 +52,7 @@ Run `notebooks/01_explore_data.ipynb` to download and prepare the data, then fro
 python src/strongest.py
 ```
 
-`src/find_station.py` is optional. It downloads the neighbour station for the comparison.
+`src/strongest.py` tries to download a neighbour station automatically for the comparison. `src/find_station.py` is an optional helper that searches for one and shows each step.
 
 ## 🛠️ Tech Stack
 
