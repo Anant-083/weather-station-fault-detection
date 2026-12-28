@@ -1,108 +1,62 @@
 # 🌦️ WEATHER STATION FAULT DETECTION
 
-**Machine Learning-Based Sensor Fault Detection for Automatic Weather Stations**
+**Machine learning-based sensor fault detection for automatic weather stations**
 
-A machine learning project that detects potentially faulty weather station readings using **XGBoost**, historical NOAA weather data, and synthetic fault simulation.
+Detects potentially faulty temperature, humidity and pressure readings using XGBoost, NOAA weather data and synthetic faults.
 
 Inspired by Smart India Hackathon 2026 (SIH26073). This is an independent learning project.
 
-## 🎯 Problem Statement
+## 🎯 Problem
 
-Automatic Weather Stations (AWS) sometimes produce incorrect readings due to sensor failures.
+Weather stations run unattended. A sensor can spike, get stuck or slowly drift, and bad data can affect forecasts and warnings.
 
-Traditional rule-based checks can miss subtle abnormalities or flag genuine weather changes as faults.
+## ⚙️ Method
 
-Our goal is to develop a system that detects sensor faults while minimizing false alarms.
+- **Data:** NOAA GHCNh observations for Dum Dum, Kolkata (`INU042809`), 2023 to 2025, resampled to hourly.
+- **Faults:** spikes, stuck values and drift are injected, because the source data has no fault labels.
+- **Features:** built from current and past readings, such as change, repeat length and gap from recent days.
+- **Models:** one XGBoost model for spikes and one for stuck values and drift (scores averaged over 3 hours).
+- **Training:** faulty copies of 2023 and 2024. The setup and thresholds were chosen on five faulty copies of 2024.
 
-## ⚙️ Methodology
-
-We implemented a supervised machine learning approach using **XGBoost Classification**.
-
-**1. Data Collection**
-- Used NOAA GHCNh hourly weather observations.
-- Station: `INU042809`
-- Features: Temperature, pressure, and humidity.
-
-**2. Data Preparation**
-- Cleaned and organized historical observations.
-- Injected three synthetic fault patterns:
-  - **Spike:** Sudden abnormal readings.
-  - **Stuck:** Unchanging sensor values.
-  - **Drift:** Gradual measurement deviation.
-
-**3. Model Training**
-- Algorithm: XGBoost Classifier
-- Training data: 2023 and 2024
-- Testing data: 2025
-- Total observations: 26,304
-
-**4. Model Evaluation**
-- Evaluated the classifier on the held-out 2025 dataset.
-- Measured accuracy, precision, recall, F1 score, and ROC AUC.
-
-## 📊 Results
+## 📊 Results on 2025 (average of five faulty copies)
 
 | Metric | Score |
-|--------|------:|
-| Accuracy | 86.32% |
-| Precision | 13.81% |
-| Recall | 44.57% |
-| F1 Score | 0.2108 |
-| ROC AUC | 0.6717 |
+| --- | ---: |
+| Precision | 0.92 |
+| Recall | 0.46 |
+| F1 | 0.61 |
+| Spikes caught | 94% |
+| Stuck values caught | 65% |
+| Drift caught | 23% |
 
-**Observation:** The model provides an initial baseline but still produces many false alarms and misses some injected faults.
+![Caught and missed faults](results/faults_2025.png)
 
-## 💡 Our Approach
+## ⚠️ Limitations
 
-Instead of relying exclusively on predefined thresholds, we trained a classifier using historical observations with simulated sensor faults.
-
-Key aspects:
-- Real historical weather measurements.
-- Controlled simulation of different sensor faults.
-- Chronological training and testing.
-- Transparent reporting of model performance.
-
-This is an experimental baseline, not a claim of superiority over existing systems.
-
-## 🚀 Future Improvements
-
-- [ ] Add time-series features for better fault detection.
-- [ ] Improve precision and reduce false alarms.
-- [ ] Detect individual fault types more accurately.
-- [ ] Compare readings from nearby weather stations.
-- [ ] Distinguish genuine weather events from sensor failures.
-- [ ] Introduce explainable AI and real-time monitoring.
-
-## 🛠️ Tech Stack
-
-**Python | XGBoost | Scikit-learn | Pandas | NumPy | Jupyter Notebook**
+- Drift is mostly missed, and over half of faulty hours go undetected.
+- A neighbour station about 164 km away did not improve the 2024 score.
+- Faults are simulated and 2025 was looked at more than once, so real performance may differ.
 
 ## ▶️ How to Run
-
-Clone the repository:
 
 ```bash
 git clone https://github.com/Anant-083/weather-station-fault-detection.git
 cd weather-station-fault-detection
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-After preparing the required datasets in `data/processed/`, run:
+Run `notebooks/01_explore_data.ipynb` to download and prepare the data, then from the project root:
 
 ```bash
-python src/train.py data/processed/train.csv data/processed/val.csv
-python src/evaluate.py data/processed/test.csv
+python src/strongest.py
 ```
 
-**Note:** The datasets are not included in the repository.
+`src/find_station.py` is optional. It downloads the neighbour station for the comparison.
+
+## 🛠️ Tech Stack
+
+**Python | XGBoost | Scikit-learn | Pandas | NumPy | Matplotlib | Jupyter Notebook**
 
 ## 👨‍💻 Author
 
-**Anant Paul**
-
-GitHub: https://github.com/Anant-083
+**Anant Paul** · https://github.com/Anant-083
